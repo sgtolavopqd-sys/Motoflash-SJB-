@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<title>Moto Flash SJB</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#0f0f0f;
+color:white;
+}
+
+header{
+background:#FFD700;
+color:black;
+text-align:center;
+padding:15px;
+font-size:24px;
+font-weight:bold;
+}
+
+.menu{
+display:flex;
+justify-content:space-around;
+background:#1f1f1f;
+padding:10px;
+}
+
+.menu button{
+background:#FFD700;
+border:none;
+padding:10px;
+border-radius:6px;
+font-weight:bold;
+}
+
+.tela{
+display:none;
+padding:20px;
+}
+
+.ativa{
+display:block;
+}
+
+input{
+width:100%;
+padding:12px;
+margin-top:10px;
+border-radius:8px;
+border:none;
+}
+
+button{
+margin-top:10px;
+padding:12px;
+border:none;
+border-radius:8px;
+background:#FFD700;
+font-weight:bold;
+width:100%;
+}
+
+#map{
+height:300px;
+margin-top:15px;
+border-radius:10px;
+}
+
+.valor{
+font-size:22px;
+color:#FFD700;
+margin-top:10px;
+}
+
+.card{
+background:#1f1f1f;
+padding:15px;
+border-radius:10px;
+margin-top:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+🏍️ Moto Flash SJB
+</header>
+
+<div class="menu">
+
+<button onclick="abrir('corrida')">Corrida</button>
+
+<button onclick="abrir('passageiro')">Passageiro</button>
+
+<button onclick="abrir('motorista')">Motorista</button>
+
+<button onclick="abrir('historico')">Histórico</button>
+
+</div>
+
+<div id="corrida" class="tela ativa">
+
+<h2>Solicitar Moto</h2>
+
+<input id="origem" placeholder="Local de saída">
+
+<input id="destino" placeholder="Destino">
+
+<button onclick="calcularCorrida()">Calcular Valor</button>
+
+<div id="valor" class="valor"></div>
+
+<button onclick="pedirMoto()">Chamar Moto</button>
+
+<div id="map"></div>
+
+</div>
+
+<div id="passageiro" class="tela">
+
+<h2>Cadastro Passageiro</h2>
+
+<input placeholder="Nome">
+
+<input placeholder="Telefone">
+
+<input placeholder="Email">
+
+<button onclick="alert('Passageiro cadastrado!')">
+Cadastrar
+</button>
+
+</div>
+
+<div id="motorista" class="tela">
+
+<h2>Cadastro Motorista</h2>
+
+<input placeholder="Nome">
+
+<input placeholder="Telefone">
+
+<input placeholder="Modelo da moto">
+
+<input placeholder="Placa">
+
+<button onclick="alert('Motorista cadastrado!')">
+Cadastrar
+</button>
+
+</div>
+
+<div id="historico" class="tela">
+
+<h2>Histórico de Corridas</h2>
+
+<div id="listaCorridas"></div>
+
+</div>
+
+<script>
+
+function abrir(id){
+
+let telas=document.querySelectorAll(".tela")
+
+telas.forEach(t=>t.classList.remove("ativa"))
+
+document.getElementById(id).classList.add("ativa")
+
+}
+
+let map
+let directionsService
+let directionsRenderer
+
+function initMap(){
+
+map=new google.maps.Map(document.getElementById("map"),{
+
+center:{lat:-21.640,lng:-41.051},
+zoom:13
+
+})
+
+directionsService=new google.maps.DirectionsService()
+directionsRenderer=new google.maps.DirectionsRenderer()
+
+directionsRenderer.setMap(map)
+
+}
+
+function calcularCorrida(){
+
+let origem=document.getElementById("origem").value
+let destino=document.getElementById("destino").value
+
+let request={
+
+origin:origem,
+destination:destino,
+travelMode:'DRIVING'
+
+}
+
+directionsService.route(request,function(result,status){
+
+if(status=="OK"){
+
+directionsRenderer.setDirections(result)
+
+let distancia=result.routes[0].legs[0].distance.value/1000
+
+let valor=6+(distancia*2.5)
+
+document.getElementById("valor").innerHTML=
+"Valor estimado: R$ "+valor.toFixed(2)
+
+}
+
+})
+
+}
+
+let corridas=[]
+
+function pedirMoto(){
+
+let origem=document.getElementById("origem").value
+let destino=document.getElementById("destino").value
+
+let corrida={
+origem:origem,
+destino:destino,
+data:new Date().toLocaleString()
+}
+
+corridas.push(corrida)
+
+mostrarHistorico()
+
+alert("Moto solicitada! Aguarde um motorista.")
+
+}
+
+function mostrarHistorico(){
+
+let lista=document.getElementById("listaCorridas")
+
+lista.innerHTML=""
+
+corridas.forEach(c=>{
+
+lista.innerHTML+=`
+
+<div class="card">
+
+Origem: ${c.origem} <br>
+Destino: ${c.destino} <br>
+Data: ${c.data}
+
+</div>
+
+`
+
+})
+
+}
+
+</script>
+
+<script async
+src="https://maps.googleapis.com/maps/api/js?key=SUA_CHAVE_AQUI&callback=initMap">
+</script>
+
+</body>
+
+</html>
